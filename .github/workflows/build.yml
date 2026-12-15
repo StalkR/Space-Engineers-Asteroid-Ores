@@ -11,6 +11,9 @@ on:
   schedule:
     - cron: '0 6 * * 1' # weekly (every monday at 6 am UTC)
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-latest
@@ -25,7 +28,7 @@ jobs:
           mkdir .TorchBinaries
           cd .TorchBinaries
           curl 'https://build.torchapi.com/job/Torch/job/master/lastSuccessfulBuild/artifact/bin/torch-server.zip' > torch.zip
-          unzip torch.zip
+          pwsh -Command "Expand-Archive -Path torch.zip -DestinationPath ."
 
       - name: setup DepotDownloader
         shell: bash
@@ -34,7 +37,7 @@ jobs:
           cd depotdownloader
           url=$(curl -s 'https://api.github.com/repos/SteamRE/DepotDownloader/releases/latest' | grep 'browser_' | cut -d'"' -f4 | grep windows-x64)
           curl -L "$url" > depotdownloader.zip
-          unzip depotdownloader.zip
+          pwsh -Command "Expand-Archive -Path depotdownloader.zip -DestinationPath ."
 
       - name: setup Space Engineers
         shell: bash
@@ -45,7 +48,7 @@ jobs:
           mv DedicatedServer64 .GameBinaries
 
       - name: setup dotnet
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
 
